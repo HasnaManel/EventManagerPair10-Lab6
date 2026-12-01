@@ -45,10 +45,30 @@ jobs:
         run: terraform validate
         working-directory: terraform/environments/frontend
 
+      
+      - name: Install tfsec
+        run: |
+          set -euo pipefail
+
+          VERSION="1.28.14"
+          ARCHIVE="tfsec_${VERSION}_linux_amd64.tar.gz"
+          CHECKSUMS="tfsec_${VERSION}_checksums.txt"
+          BASE_URL="https://github.com/aquasecurity/tfsec/releases/download/v${VERSION}"
+
+          curl -fsSLO "${BASE_URL}/${ARCHIVE}"
+          curl -fsSLO "${BASE_URL}/${CHECKSUMS}"
+
+          grep " ${ARCHIVE}$" "${CHECKSUMS}" | sha256sum --check -
+
+          tar -xzf "${ARCHIVE}" tfsec
+          sudo install tfsec /usr/local/bin/tfsec
+
+          tfsec --version
+
       - name: Terraform Security Scan
-        uses: aquasecurity/tfsec-action@v1.0.3
-        with:
-          working_directory: terraform
+        run: tfsec .
+        working-directory: terraform
+
 
   deploy-backend:
     name: Deploy Backend on Laptop A
