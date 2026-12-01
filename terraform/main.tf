@@ -1,9 +1,9 @@
 terraform {
 
-  
-backend "local" {
-  path = "C:/TerraformState/backend.tfstate"
-}
+
+  backend "local" {
+    path = "C:/TerraformState/backend.tfstate"
+  }
 
   required_providers {
     kubernetes = {
