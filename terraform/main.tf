@@ -1,4 +1,10 @@
 terraform {
+
+  
+backend "local" {
+  path = "C:/TerraformState/backend.tfstate"
+}
+
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
@@ -15,3 +21,4 @@ provider "kubernetes" {
 module "backend" {
   source = "./modules/backend"
 }
+
