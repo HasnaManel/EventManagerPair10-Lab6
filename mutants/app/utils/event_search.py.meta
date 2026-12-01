@@ -13,19 +13,19 @@
     },
     "type_check_error_by_key": {},
     "durations_by_key": {
-        "app.utils.event_search.x_filter_events_by_location__mutmut_2": 1.755554,
-        "app.utils.event_search.x_filter_events_by_location__mutmut_1": 1.792311,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_1": 1.806817,
-        "app.utils.event_search.x_filter_events_by_location__mutmut_3": 1.845043,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_2": 1.860013,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_3": 1.884871
+        "app.utils.event_search.x_filter_events_by_title__mutmut_2": 1.651324,
+        "app.utils.event_search.x_filter_events_by_title__mutmut_1": 1.709647,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_1": 1.688725,
+        "app.utils.event_search.x_filter_events_by_title__mutmut_3": 1.735713,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_3": 1.828589,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_2": 1.927389
     },
     "estimated_durations_by_key": {
-        "app.utils.event_search.x_filter_events_by_location__mutmut_1": 0.0004666759996325709,
-        "app.utils.event_search.x_filter_events_by_location__mutmut_2": 0.0004666759996325709,
-        "app.utils.event_search.x_filter_events_by_location__mutmut_3": 0.0004666759996325709,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_1": 0.00050720299987006,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_2": 0.00050720299987006,
-        "app.utils.event_search.x_filter_events_by_title__mutmut_3": 0.00050720299987006
+        "app.utils.event_search.x_filter_events_by_title__mutmut_1": 0.0011120220005977899,
+        "app.utils.event_search.x_filter_events_by_title__mutmut_2": 0.0011120220005977899,
+        "app.utils.event_search.x_filter_events_by_title__mutmut_3": 0.0011120220005977899,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_1": 0.0011453990000518388,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_2": 0.0011453990000518388,
+        "app.utils.event_search.x_filter_events_by_location__mutmut_3": 0.0011453990000518388
     }
 }

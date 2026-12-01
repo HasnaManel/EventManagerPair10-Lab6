@@ -85,7 +85,7 @@ jobs:
         working-directory: terraform
 
       - name: Deploy Backend
-        run: terraform apply -auto-approve
+        run: terraform apply -auto-approve "-state=C:/tf-state/backend.tfstate"
         working-directory: terraform
 
   deploy-frontend:
@@ -103,5 +103,5 @@ jobs:
         working-directory: terraform/environments/frontend
 
       - name: Deploy Frontend
-        run: terraform apply -auto-approve
+        run: terraform apply -auto-approve "-state=C:/tf-state/frontend.tfstate"
         working-directory: terraform/environments/frontend
