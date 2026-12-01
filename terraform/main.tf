@@ -13,5 +13,5 @@ provider "kubernetes" {
 }
 
 module "frontend" {
-  source      = "./modules/frontend"
+  source = "./modules/frontend"
 }

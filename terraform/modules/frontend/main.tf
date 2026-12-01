@@ -1,11 +1,13 @@
-# Frontend Deployment
 resource "kubernetes_deployment" "frontend_deployment" {
   metadata {
     name = "frontend-deployment"
+    labels = {
+      app = "frontend"
+    }
   }
 
   spec {
-    replicas = 2
+    replicas = var.replicas
 
     selector {
       match_labels = {
@@ -28,14 +30,7 @@ resource "kubernetes_deployment" "frontend_deployment" {
 
         container {
           name  = "frontend"
-          image = "hassoun2026/eventmanager-frontend:latest"
-
-          resources {
-            limits = {
-              cpu    = "500m"
-              memory = "512Mi"
-            }
-          }
+          image = var.image
 
           port {
             container_port = 80
@@ -43,7 +38,14 @@ resource "kubernetes_deployment" "frontend_deployment" {
 
           env {
             name  = "VITE_API_BASE_URL"
-            value = "http://100.112.80.77:8000"
+            value = "http://${var.laptop_a_ip}:8000"
+          }
+
+          resources {
+            limits = {
+              cpu    = "500m"
+              memory = "512Mi"
+            }
           }
         }
       }
@@ -51,7 +53,6 @@ resource "kubernetes_deployment" "frontend_deployment" {
   }
 }
 
-# Frontend Service
 resource "kubernetes_service" "frontend_service" {
   metadata {
     name = "frontend-service"
