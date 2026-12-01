@@ -1,94 +1,87 @@
 
-name: Event Manager CI/CD Pipeline
+name: DevOps GitOps Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+
+  lint-and-sec:
+    name: Terraform Lint and Security
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Run Unit & Integration Tests
-        run: pytest
-
-  build-and-push-backend:
-    needs: test
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_HUB_USERNAME }}
-          password: ${{ secrets.DOCKER_HUB_TOKEN }}
-
-      - name: Build & Push Backend Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/eventmanager-backend:latest
-
-  build-and-push-frontend:
-    needs: test
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_HUB_USERNAME }}
-          password: ${{ secrets.DOCKER_HUB_TOKEN }}
-
-      - name: Build & Push Frontend Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
-          push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/eventmanager-frontend:latest
-
-  deploy:
-    needs: [build-and-push-backend, build-and-push-frontend]
-    runs-on: self-hosted
-    if: github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Dry-Run Check
-        run: kubectl apply --dry-run=client -f k8s/
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
-      - name: Apply Kubernetes Manifests
-        run: kubectl apply -f k8s/
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+        working-directory: terraform
 
-      - name: Restart Deployments
-        run: |
-          kubectl rollout restart deployment/backend-deployment
-          kubectl rollout restart deployment/frontend-deployment
+      - name: Initialize Backend Configuration
+        run: terraform init -backend=false
+        working-directory: terraform
 
-      - name: Verify Rollout
-        run: |
-          kubectl rollout status deployment/backend-deployment
-          kubectl rollout status deployment/frontend-deployment
+      - name: Validate Backend Configuration
+        run: terraform validate
+        working-directory: terraform
+
+      - name: Initialize Frontend Configuration
+        run: terraform init -backend=false
+        working-directory: terraform/environments/frontend
+
+      - name: Validate Frontend Configuration
+        run: terraform validate
+        working-directory: terraform/environments/frontend
+
+      - name: Terraform Security Scan
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          working_directory: terraform
+
+  deploy-backend:
+    name: Deploy Backend on Laptop A
+    runs-on: [self-hosted, backend-server]
+    needs: lint-and-sec
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize Terraform
+        run: terraform init
+        working-directory: terraform
+
+      - name: Deploy Backend
+        run: terraform apply -auto-approve
+        working-directory: terraform
+
+  deploy-frontend:
+    name: Deploy Frontend on Laptop B
+    runs-on: [self-hosted, frontend-server]
+    needs: lint-and-sec
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize Terraform
+        run: terraform init
+        working-directory: terraform/environments/frontend
+
+      - name: Deploy Frontend
+        run: terraform apply -auto-approve
+        working-directory: terraform/environments/frontend
