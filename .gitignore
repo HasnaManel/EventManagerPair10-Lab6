@@ -20,3 +20,13 @@ htmlcov/
 
 
 mutants/
+terraform.tfstate
+*.tfstate.backup
+*.tfstate.*
+*.tfvars
+
+.terraform/
+terraform.tfstate
+terraform.tfstate.*
+*.tfstate.backup
+*.tfvars
