@@ -20,15 +20,15 @@ htmlcov/
 
 
 mutants/
-
-terraform.tfstate
-*.tfstate.backup
-*.tfvars
-
-
-# GitHub Actions self-hosted runners
+# GitHub Actions runners
 actions-runner/
-actions-runner-*/
+actions-runner*/
 **/actions-runner/
-**/actions-runner-*/
+**/actions-runner*/
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
