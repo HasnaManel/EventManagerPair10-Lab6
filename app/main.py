@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
+from . import models
 from .database import Base, engine
 from .routers import events, participants, registrations
 
@@ -18,6 +20,14 @@ allow_credentials=True,
 allow_methods=["*"],
 allow_headers=["*"],
 )
+
+# Initialize Prometheus Middleware
+instrumentator = Instrumentator(
+should_group_status_codes=False,
+should_ignore_untemplated=True,
+should_respect_env_var=True,
+)
+instrumentator.instrument(app).expose(app, endpoint='/metrics')
 
 Base.metadata.create_all(bind=engine)
 
