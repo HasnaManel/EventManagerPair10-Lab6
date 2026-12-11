@@ -4,3 +4,6 @@ sqlalchemy
 pydantic[email]
 pytest
 httpx
+psycopg2-binary
+prometheus-fastapi-instrumentator==6.1.0
+
