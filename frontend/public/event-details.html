@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Event Details</title></head>
+<body>
+  <nav><a href="index.html">Catalog</a></nav>
+  <h1 id="ev-title">Loading...</h1>
+  <p id="ev-info"></p>
+  <h2>Participants</h2>
+  <ul id="participants"></ul>
+  <script>
+    const id = new URLSearchParams(location.search).get('id');
+    fetch('/events/' + id).then(r => r.json()).then(e => {
+      document.getElementById('ev-title').textContent = e.title;
+      document.getElementById('ev-info').textContent = `${e.location} - capacity ${e.capacity}`;
+    });
+    fetch(`/events/${id}/participants`).then(r => r.json()).then(list => {
+      document.getElementById('participants').innerHTML =
+        list.map(p => `<li>${p.name} (${p.email})</li>`).join('') || '<li>No participants yet</li>';
+    });
+  </script>
+</body>
+</html>

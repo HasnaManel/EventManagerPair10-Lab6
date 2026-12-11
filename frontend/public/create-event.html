@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Create Event</title></head>
+<body>
+  <nav><a href="index.html">Catalog</a></nav>
+  <h1>Create Event</h1>
+  <input id="title" placeholder="Title">
+  <input id="location" placeholder="Location">
+  <input id="capacity" type="number" placeholder="Capacity">
+  <input id="date" type="date">
+  <button id="submit-btn">Submit</button>
+  <p id="success-msg" style="display:none">Event created!</p>
+  <script>
+    document.getElementById('submit-btn').onclick = async () => {
+      const res = await fetch('/events/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+  title: document.getElementById('title').value,
+  location: document.getElementById('location').value,
+  capacity: +document.getElementById('capacity').value,
+  date: document.getElementById('date').value
+})
+      });
+      if (res.ok) {
+        const ev = await res.json();
+        document.getElementById('success-msg').style.display = 'block';
+        window.location = 'event-details.html?id=' + ev.id;
+      } else {
+        alert('Error: ' + await res.text());
+      }
+    };
+  </script>
+</body>
+</html>
