@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Event Manager - Catalog</title></head>
+<body>
+  <nav><a href="index.html">Catalog</a> | <a href="create-event.html">Create Event</a> | <a href="participants.html">Participants</a></nav>
+  <h1>Event Catalog</h1>
+  <input id="search" placeholder="Search events...">
+  <div id="events"></div>
+  <script>
+    let all = [];
+    function render(list) {
+      document.getElementById('events').innerHTML = list.map(e =>
+        `<div class="card"><h3>${e.title}</h3><p>${e.location}</p>
+         <a href="event-details.html?id=${e.id}">Details</a></div>`).join('');
+    }
+    fetch('/events/').then(r => r.json()).then(d => { all = d; render(all); });
+    document.getElementById('search').oninput = ev => {
+      const q = ev.target.value.toLowerCase();
+      render(all.filter(e => e.title.toLowerCase().includes(q)));
+    };
+  </script>
+</body>
+</html>
