@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,9 +16,26 @@ spec:
     spec:
       containers:
         - name: postgres-exporter
-          image: prom/postgres-exporter:v0.12.0
-          env:
-            - name: DATA_SOURCE_NAME
-              value: 'postgresql://postgres:securepassword@postgres-service.default:5432/eventsdb?sslmode=disable'
+          image: prometheuscommunity/postgres-exporter:v0.12.0
           ports:
             - containerPort: 9187
+              name: metrics
+          env:
+            - name: DATA_SOURCE_NAME
+              value: "postgresql://postgres:securepassword@postgres-service.default:5432/eventsdb?sslmode=disable"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-exporter
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres-exporter
+  ports:
+    - name: metrics
+      port: 9187
+      targetPort: 9187
+      protocol: TCP
