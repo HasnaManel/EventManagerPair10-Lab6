@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from . import models
 from .database import Base, engine
 from .routers import events, participants, registrations
+from .utils.fault_injection import maybe_inject_fault
 
 
 app = FastAPI(
@@ -32,7 +33,7 @@ instrumentator.instrument(app).expose(app, endpoint='/metrics')
 Base.metadata.create_all(bind=engine)
 
 
-app.include_router(events.router)
+app.include_router(events.router, dependencies=[Depends(maybe_inject_fault)])
 app.include_router(participants.router)
 app.include_router(registrations.router)
 

@@ -1,0 +1,46 @@
+# Backend for running the whole Lab 9 stack on one laptop.
+# Build the image first: docker build -t eventmanager-backend:lab9.2 .
+# Expose it with k8s/backend-service.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: default
+spec:
+  # One replica: Prometheus scrapes through the Service, so several replicas
+  # would mix their separate counters and give wrong rates.
+  replicas: 1
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: backend
+          image: eventmanager-backend:lab9.2
+          imagePullPolicy: IfNotPresent
+          env:
+            # Required by should_respect_env_var=True in app/main.py
+            - name: ENABLE_METRICS
+              value: "true"
+            # Lets tests/simulate_load.py --inject-errors trigger 500s
+            - name: ENABLE_FAULT_INJECTION
+              value: "true"
+            - name: POSTGRES_HOST
+              value: postgres-service
+          envFrom:
+            - secretRef: {name: postgres-credentials}
+          ports:
+            - containerPort: 8000
+          livenessProbe:
+            httpGet: {path: /, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /events/, port: 8000}
+            initialDelaySeconds: 3
+            periodSeconds: 5

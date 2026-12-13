@@ -74,6 +74,13 @@ data:
           - role: pod
         pipeline_stages:
           - cri: {}
+          # Keep a Python traceback in the same log entry as its ERROR line
+          - match:
+              selector: '{app="backend"}'
+              stages:
+                - multiline:
+                    firstline: '^(DEBUG|INFO|WARNING|ERROR|CRITICAL):'
+                    max_wait_time: 3s
         relabel_configs:
           - source_labels: [__meta_kubernetes_pod_label_app]
             target_label: app
@@ -103,6 +110,11 @@ spec:
         - name: promtail
           image: grafana/promtail:2.8.2
           args: [-config.file=/etc/promtail/promtail.yml]
+          env:
+            # Promtail only discovers pods on the node named by HOSTNAME
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}
           volumeMounts:
             - {name: config, mountPath: /etc/promtail}
             - {name: pods, mountPath: /var/log/pods, readOnly: true}
@@ -129,10 +141,12 @@ data:
     datasources:
       - name: Prometheus
         type: prometheus
+        uid: prometheus
         url: http://prometheus:9090
         isDefault: true
       - name: Loki
         type: loki
+        uid: loki
         url: http://loki:3100
 ---
 apiVersion: apps/v1
@@ -156,9 +170,17 @@ spec:
           volumeMounts:
             - name: ds
               mountPath: /etc/grafana/provisioning/datasources
+            - name: dash-provider
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: dash-red
+              mountPath: /var/lib/grafana/dashboards
       volumes:
         - name: ds
           configMap: {name: grafana-datasources}
+        - name: dash-provider
+          configMap: {name: grafana-dashboard-provider}
+        - name: dash-red
+          configMap: {name: grafana-dashboard-red}
 ---
 apiVersion: v1
 kind: Service
